@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="resb">
+  <title>resb</title>
+  <!-- Ink tile with a printed page on it: the thing resb makes. -->
+  <rect width="256" height="256" rx="56" fill="#1c1b19"/>
+  <path d="M74 52h78l34 34v112a10 10 0 0 1-10 10H74a10 10 0 0 1-10-10V62a10 10 0 0 1 10-10z" fill="#f6f2ea"/>
+  <path d="M152 52v24a10 10 0 0 0 10 10h24z" fill="#d9d2c3"/>
+  <!-- The name line carries the accent; the rest is body text. -->
+  <rect x="86" y="84" width="52" height="12" rx="6" fill="#d9572b"/>
+  <rect x="86" y="112" width="78" height="8" rx="4" fill="#b8b0a1"/>
+  <rect x="86" y="132" width="78" height="8" rx="4" fill="#b8b0a1"/>
+  <rect x="86" y="152" width="56" height="8" rx="4" fill="#b8b0a1"/>
+  <rect x="86" y="178" width="78" height="8" rx="4" fill="#b8b0a1"/>
+</svg>
