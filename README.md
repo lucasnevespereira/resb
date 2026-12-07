@@ -1,6 +1,12 @@
+<div align="center">
+
+<img src="docs/brand/logo.svg" alt="" width="96" />
+
 # resb (resume builder)
 
 Build your resume with HTML/CSS and JSON Data.
+
+</div>
 
 ## Table of Contents
 
