@@ -11,7 +11,7 @@
     <aside>
         {{if .Basics.Image}}
             <div class="photo">
-                <img src="{{.Basics.Image}}" alt="photo">
+                <img src="{{imageSrc .Basics.Image}}" alt="photo">
             </div>
         {{end}}
         <div class="content">
