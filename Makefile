@@ -1,4 +1,4 @@
-.PHONY: local server clean lint fmt
+.PHONY: local server build test docker-build docker-run clean lint fmt
 
 APP_NAME=resb
 
@@ -9,10 +9,13 @@ lint: fmt
 	golangci-lint run
 
 local:
-	go run *.go local -f='$(file)' $(if $(name),-n='$(name)')
+	go run . local -f='$(file)' $(if $(name),-n='$(name)')
 
 server:
-	go run *.go server
+	go run . server
+
+test:
+	go test ./...
 
 build:
 	go build -o bin/$(APP_NAME)
