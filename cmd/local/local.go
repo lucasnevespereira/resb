@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	iofs "io/fs"
+	"log"
 	"mime"
 	"net/http"
 	"os"
@@ -18,7 +19,6 @@ import (
 	"github.com/lucasnevespereira/resb/internal/chrome"
 	"github.com/lucasnevespereira/resb/internal/models"
 	"github.com/lucasnevespereira/resb/internal/render"
-	"github.com/lucasnevespereira/resb/internal/utils/logger"
 	"github.com/lucasnevespereira/resb/ui"
 )
 
@@ -57,19 +57,19 @@ var localCmd = &cobra.Command{
 		if err := build(cmd.Context(), printer, pdfPath); err != nil && !watch {
 			return err
 		} else if err != nil {
-			logger.Log.Error(err)
+			log.Printf("error: %v", err)
 		}
 		if !watch {
 			return nil
 		}
 
-		logger.Log.Info("Watching for changes, Ctrl+C to stop")
+		log.Print("Watching for changes, Ctrl+C to stop")
 		last := lastChange(resumeFile, uiDir)
 		for range time.Tick(500 * time.Millisecond) {
 			if changed := lastChange(resumeFile, uiDir); changed.After(last) {
 				last = changed
 				if err := build(cmd.Context(), printer, pdfPath); err != nil {
-					logger.Log.Error(err)
+					log.Printf("error: %v", err)
 				}
 			}
 		}
@@ -94,6 +94,7 @@ func pdfPath(resumeFile, name string) string {
 }
 
 func build(ctx context.Context, printer *chrome.Printer, pdfPath string) error {
+	start := time.Now()
 	data, err := os.ReadFile(resumeFile)
 	if err != nil {
 		return err
@@ -107,7 +108,7 @@ func build(ctx context.Context, printer *chrome.Printer, pdfPath string) error {
 		if key == "template" || key == "lang" {
 			hint = fmt.Sprintf(`, did you mean "meta": {"%s": ...}?`, key)
 		}
-		logger.Log.Warnf("ignoring unknown key %q%s", key, hint)
+		log.Printf("warning: ignoring unknown key %q%s", key, hint)
 	}
 
 	var resume models.Resume
@@ -152,7 +153,7 @@ func build(ctx context.Context, printer *chrome.Printer, pdfPath string) error {
 	if err := os.WriteFile(pdfPath, pdf, 0o644); err != nil {
 		return err
 	}
-	logger.Log.Infof("Wrote %s and %s", pdfPath, htmlPath)
+	log.Printf("Wrote %s and %s in %.1fs", pdfPath, htmlPath, time.Since(start).Seconds())
 	return nil
 }
 
