@@ -114,7 +114,7 @@ resb provides the following templates for generating resumes:
 - Stackoverflow: [Example](examples/example.stackoverflow.pdf)
 - Figacy: [Example](examples/example.figacy.pdf)
 - Modern: [Example](examples/example.modern.pdf)
-- Linkedin
+- Linkedin: [Example](examples/example.linkedin.pdf)
 
 Pick one under `meta` in the resume data, or with `-t` on the command line. The default is `classic`.
 
@@ -137,13 +137,26 @@ my-ui/
     └── fr.json
 ```
 
-Then set `"template": "mytheme"` in your resume and run:
+Then build with it. `-w` rebuilds on every save, which helps while you work on the theme:
 
 ```shell
-resb -f resume.json -u ./my-ui
+resb -f resume.json -u ./my-ui -t mytheme -w
 ```
 
 The folder replaces the built-in themes and translations. Copy the ones you want to keep from [`ui/`](ui).
+
+Templates are Go [`html/template`](https://pkg.go.dev/html/template) files. They see the resume fields at the root (`.Basics`, `.Work`, `.Education`, `.Meta`, ...) and the translated section titles in `.Labels`, like `{{.Labels.Education}}`. These helpers are available:
+
+| Helper | Does |
+| --- | --- |
+| `formatDate "Jan 2006" .StartDate .Meta.Lang` | formats a date in the resume language |
+| `displayLocation .Basics.Location` | `City, Region, Country` (variants: `displayLocationWithSlash`, `WithHyphen`, `WithCommaAndHyphen`, `WithCommaAndSpace`, `WithSpaces`) |
+| `getFirstName` / `getLastName` | splits `.Basics.Name` at the first space |
+| `trimURLPrefix` | drops `https://` and `www.` for display |
+| `imageSrc` | use for `<img src>`, so embedded `data:` photos are kept |
+| `paragraphLineFeeds` | turns line breaks into paragraphs |
+| `evaluate` | prints text as raw HTML, like `<mark>` in highlights |
+| `isLast $i (len .Work)`, `lowerEq`, `lower` | small comparisons for separators and conditions |
 
 ## Skills
 
