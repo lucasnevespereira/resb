@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -111,5 +112,28 @@ func TestPrintSendsNoReferrer(t *testing.T) {
 	}
 	if got, _ := referer.Load().(string); got != "" {
 		t.Errorf("image request sent referrer %q", got)
+	}
+}
+
+// A missing photo used to leave no trace: the PDF just came out without it.
+func TestPrintWarnsAboutFailedAssets(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	defer srv.Close()
+
+	var logs bytes.Buffer
+	log.SetOutput(&logs)
+	html := fmt.Sprintf(`<html><body><img src="%s/me.jpg"></body></html>`, srv.URL)
+	_, err := NewPrinter().Print(context.Background(), []byte(html))
+	log.SetOutput(os.Stderr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := srv.URL + "/me.jpg returned 403"; !strings.Contains(logs.String(), want) {
+		t.Errorf("logs %q, want %q", logs.String(), want)
 	}
 }

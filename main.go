@@ -2,6 +2,8 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"log"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -11,7 +13,6 @@ import (
 	"github.com/lucasnevespereira/resb/cmd/local"
 	"github.com/lucasnevespereira/resb/cmd/server"
 	"github.com/lucasnevespereira/resb/cmd/version"
-	"github.com/lucasnevespereira/resb/internal/utils/logger"
 )
 
 var rootCmd = &cobra.Command{
@@ -34,6 +35,7 @@ func init() {
 }
 
 func main() {
+	log.SetFlags(0)
 	if len(os.Args) == 1 {
 		rootCmd.Help()
 		return
@@ -47,6 +49,7 @@ func main() {
 	}
 
 	if err := rootCmd.Execute(); err != nil {
-		logger.Log.Fatal(err)
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
 	}
 }

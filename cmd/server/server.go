@@ -1,6 +1,7 @@
 package server
 
 import (
+	"log"
 	"net/http"
 	"os"
 	"time"
@@ -10,7 +11,6 @@ import (
 	"github.com/lucasnevespereira/resb/internal/api"
 	"github.com/lucasnevespereira/resb/internal/chrome"
 	"github.com/lucasnevespereira/resb/internal/render"
-	"github.com/lucasnevespereira/resb/internal/utils/logger"
 	"github.com/lucasnevespereira/resb/ui"
 )
 
@@ -32,7 +32,8 @@ var serverCmd = &cobra.Command{
 			Handler:           api.Handler(renderer),
 			ReadHeaderTimeout: 10 * time.Second,
 		}
-		logger.Log.Infof("resb API running on port %s", port)
+		log.SetFlags(log.LstdFlags)
+		log.Printf("resb API running on port %s", port)
 		return srv.ListenAndServe()
 	},
 }

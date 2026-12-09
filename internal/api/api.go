@@ -3,11 +3,11 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 
 	"github.com/lucasnevespereira/resb/internal/models"
 	"github.com/lucasnevespereira/resb/internal/render"
-	"github.com/lucasnevespereira/resb/internal/utils/logger"
 )
 
 const (
@@ -44,7 +44,7 @@ func Handler(renderer *render.Renderer) http.Handler {
 
 		pdf, err := renderer.PDF(r.Context(), resume)
 		if err != nil {
-			logger.Log.Error(err)
+			log.Printf("error: %v", err)
 			writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
