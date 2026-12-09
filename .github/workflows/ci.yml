@@ -25,6 +25,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      # Ubuntu 24.04 blocks the user namespaces Chrome sandboxes itself with.
+      # Lifting that here keeps the sandbox on, rather than passing --no-sandbox.
+      - name: allow Chrome's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       # The runner image ships Google Chrome, so the PDF tests run too.
       - name: go test
         run: go test ./...
