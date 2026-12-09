@@ -1,4 +1,4 @@
-package handlers
+package api
 
 import (
 	"context"
@@ -7,8 +7,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/gin-gonic/gin"
 
 	"github.com/lucasnevespereira/resb/internal/render"
 	"github.com/lucasnevespereira/resb/ui"
@@ -26,17 +24,13 @@ func postPdf(t *testing.T, body string) *httptest.ResponseRecorder {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.POST("/pdf", GetPdf(renderer))
-
 	rec := httptest.NewRecorder()
-	router.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/pdf", strings.NewReader(body)))
+	Handler(renderer).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/pdf", strings.NewReader(body)))
 	return rec
 }
 
-func TestGetPdfReturnsThePdf(t *testing.T) {
-	body, err := os.ReadFile("../../../examples/example.resume.json")
+func TestPdfReturnsThePdf(t *testing.T) {
+	body, err := os.ReadFile("../../examples/example.resume.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,10 +41,16 @@ func TestGetPdfReturnsThePdf(t *testing.T) {
 	}
 }
 
-// The handler used to call logger.Fatal here, which exits the process.
-func TestGetPdfReportsRenderErrors(t *testing.T) {
+func TestPdfReportsRenderErrors(t *testing.T) {
 	rec := postPdf(t, `{"meta": {"template": "nope"}}`)
 	if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "unknown template") {
+		t.Errorf("got %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestPdfRejectsLargeBodies(t *testing.T) {
+	rec := postPdf(t, `{"basics": {"summary": "`+strings.Repeat("a", maxBodyBytes)+`"}}`)
+	if rec.Code != http.StatusRequestEntityTooLarge {
 		t.Errorf("got %d %s", rec.Code, rec.Body.String())
 	}
 }

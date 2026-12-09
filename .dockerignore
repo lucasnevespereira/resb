@@ -1,0 +1,6 @@
+.git
+output
+bin
+data
+examples/*.pdf
+docs

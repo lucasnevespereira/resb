@@ -3,20 +3,20 @@ package chrome
 import (
 	"context"
 	"fmt"
-	"github.com/lucasnevespereira/resb/internal/utils/logger"
 	"math"
-	"os"
+	"net"
+	"net/http"
 	"time"
+
+	"github.com/lucasnevespereira/resb/internal/utils/logger"
 
 	"github.com/chromedp/cdproto/cdp"
 	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
-	"github.com/pkg/errors"
 )
 
 const (
-	userAgentOverride  = "WebScraper 1.0"
 	htmlSelector       = "body"
 	networkIdleTimeout = 15 * time.Second
 	printTimeout       = time.Minute
@@ -42,19 +42,22 @@ func NewPrinter() *Printer {
 func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
 	startedAt := time.Now()
 
-	// Each call gets its own file, so concurrent requests never share one.
-	file, err := os.CreateTemp("", "resume-*.html")
+	// The page is served over http rather than file://, so resume content
+	// such as an iframe cannot pull local files into the PDF.
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		return nil, errors.Wrap(err, "Print - os.CreateTemp")
+		return nil, fmt.Errorf("print: listen: %w", err)
 	}
-	defer os.Remove(file.Name())
-	if _, err := file.Write(html); err != nil {
-		file.Close()
-		return nil, errors.Wrap(err, "Print - write html")
-	}
-	if err := file.Close(); err != nil {
-		return nil, errors.Wrap(err, "Print - close html")
-	}
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(html)
+	})}
+	go srv.Serve(ln)
+	defer srv.Close()
 
 	ctx, cancel := context.WithTimeout(ctx, printTimeout)
 	defer cancel()
@@ -62,8 +65,8 @@ func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
 	defer cancelCtx()
 
 	var pdfData []byte
-	if err := chromedp.Run(chromeCtx, p.saveURLAsPDF("file://"+file.Name(), &pdfData)); err != nil {
-		return nil, errors.Wrap(err, "Print - chromedp.Run")
+	if err := chromedp.Run(chromeCtx, p.saveURLAsPDF("http://"+ln.Addr().String()+"/", &pdfData)); err != nil {
+		return nil, fmt.Errorf("print: %w", err)
 	}
 
 	logger.Log.Infof("PDF generated in %f seconds", time.Since(startedAt).Seconds())
@@ -73,7 +76,6 @@ func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
 
 func (p *Printer) saveURLAsPDF(url string, pdf *[]byte) chromedp.Tasks {
 	return chromedp.Tasks{
-		emulation.SetUserAgentOverride(userAgentOverride),
 		chromedp.Navigate(url),
 		chromedp.WaitVisible(htmlSelector, chromedp.ByQuery),
 		chromedp.ActionFunc(func(ctx context.Context) error {
@@ -107,7 +109,7 @@ func (p *Printer) saveURLAsPDF(url string, pdf *[]byte) chromedp.Tasks {
 				WithGenerateTaggedPDF(true).
 				Do(ctx)
 			if err != nil {
-				return errors.Wrap(err, "saveURLAsPDF - page.PrintToPDF")
+				return fmt.Errorf("print to pdf: %w", err)
 			}
 			*pdf = data
 			return nil

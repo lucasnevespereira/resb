@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -63,5 +65,29 @@ window.addEventListener("load", () => setTimeout(() => {
 	printed := time.Now().UnixNano()
 	if served.Load() == 0 || served.Load() > printed {
 		t.Error("printed before the late asset arrived")
+	}
+}
+
+// Resume text can carry raw HTML. It must not be able to load local files.
+func TestPrintCannotLoadLocalFiles(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	local := filepath.Join(t.TempDir(), "local.svg")
+	if err := os.WriteFile(local, []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var leaked atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		leaked.Store(true)
+	}))
+	defer srv.Close()
+
+	html := fmt.Sprintf(`<html><body><img src="file://%s" onload="fetch('%s')"></body></html>`, local, srv.URL)
+	if _, err := NewPrinter().Print(context.Background(), []byte(html)); err != nil {
+		t.Fatal(err)
+	}
+	if leaked.Load() {
+		t.Error("the page loaded a local file")
 	}
 }

@@ -1,19 +1,15 @@
-FROM golang:1.26 AS builder
+FROM golang:1.26 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /resb .
 
-RUN mkdir /app
-ADD . /app
-WORKDIR /app
-
-RUN CGO_ENABLED=0 GOOS=linux go build -o resb
-
+# Debian's chromium is built for amd64 and arm64, unlike Google's .deb.
+FROM debian:trixie-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-noto-color-emoji ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /resb /usr/local/bin/resb
 EXPOSE 9000
-
-FROM ubuntu:latest AS launcher
-
-# Download google-chrome
-RUN apt-get update && apt-get install -y wget
-RUN wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-RUN apt-get install -y ./google-chrome-stable_current_amd64.deb
-
-COPY --from=builder /app .
-CMD ["./resb", "server"]
+CMD ["resb", "server"]

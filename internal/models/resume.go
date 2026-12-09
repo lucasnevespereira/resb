@@ -41,8 +41,10 @@ type Profile struct {
 }
 
 type Work struct {
-	Position     string   `json:"position"`
-	Company      string   `json:"company"`
+	Position string `json:"position"`
+	Company  string `json:"company"`
+	// Name is the JSON Resume key for the company.
+	Name         string   `json:"name"`
 	StartDate    string   `json:"startDate"`
 	EndDate      string   `json:"endDate"`
 	Summary      string   `json:"summary"`
@@ -93,7 +95,9 @@ type Education struct {
 }
 
 type Certificate struct {
-	Title  string `json:"title"`
+	Title string `json:"title"`
+	// Name is the JSON Resume key for the title.
+	Name   string `json:"name"`
 	Date   string `json:"date"`
 	Issuer string `json:"issuer"`
 	Score  string `json:"score"`
@@ -119,4 +123,19 @@ type Interest struct {
 type Meta struct {
 	Template string `json:"template"`
 	Lang     string `json:"lang"`
+}
+
+// ApplyJSONResumeKeys fills resb's own fields from their JSON Resume names,
+// so files exported from jsonresume.org keep their company and certificate names.
+func (r *Resume) ApplyJSONResumeKeys() {
+	for i := range r.Work {
+		if r.Work[i].Company == "" {
+			r.Work[i].Company = r.Work[i].Name
+		}
+	}
+	for i := range r.Certificates {
+		if r.Certificates[i].Title == "" {
+			r.Certificates[i].Title = r.Certificates[i].Name
+		}
+	}
 }

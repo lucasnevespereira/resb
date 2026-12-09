@@ -45,6 +45,7 @@ type page struct {
 }
 
 func (r *Renderer) HTML(resume models.Resume) ([]byte, error) {
+	resume.ApplyJSONResumeKeys()
 	theme := resume.Meta.Template
 	if theme == "" {
 		theme = DefaultTheme
