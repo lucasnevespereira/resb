@@ -26,9 +26,11 @@ Build your resume with HTML/CSS and JSON Data.
 
 ## Introduction
 
-resb is a tool that allows you to generate a resume using HTML/CSS templates and JSON data.
-It reads [JSON Resume](https://jsonresume.org/) data. A file exported from jsonresume.org works as is.
-resb also accepts a few extra fields of its own, like `work[].company`, `softSkills` and `meta.template`.
+resb turns a JSON resume into a PDF, using HTML/CSS templates.
+
+The data follows the [JSON Resume](https://jsonresume.org/) format, so you can bring an existing file.
+resb adds a few optional fields on top, like `meta.template` to pick a template and `softSkills`.
+Sections no template renders yet, like `awards`, are skipped with a warning.
 
 ## Installation
 
