@@ -27,6 +27,7 @@ Features users notice.
 - [ ] **Remaining JSON Resume sections.** `awards`, `references`, and `projects` dates and keywords. Start with the most used templates.
 - [ ] **More languages.** German, Spanish, Portuguese... One locale file and one entry in `mondayLocales` each. Good first issues.
 - [ ] **`resb themes`** lists the built-in templates.
+- [ ] **Works with AI agents.** A `docs/ai.md` with the schema and a prompt for Claude Code, Codex and others: "turn my old resume into resume.json", "tailor it to this job ad", "translate it". The agent writes the data and resb renders it, with no AI built into resb.
 
 ## Later
 
@@ -37,6 +38,7 @@ Features users notice.
 - [ ] **Faster rebuilds.** Keep one Chrome running instead of starting one per PDF (about 1.5s each).
 - [ ] **Offline builds.** Bundle the fonts and icons that templates load from CDNs.
 - [ ] **Live preview.** An HTML preview that reloads on save, next to `-w`.
+- [ ] **MCP server.** `resb mcp` with `render_pdf`, `list_templates` and `validate` tools, for chat apps that have no shell, like Claude Desktop. A thin layer over the schema and `resb themes`.
 - [ ] **Template coverage test.** Render every template with every section filled in, so a missing or empty section fails the tests.
 
 ## Ideas
