@@ -1,6 +1,6 @@
 {{if .Certificates}}
     <div class="certifications">
-        <div class="subtitle">Certifications</div>
+        <div class="subtitle">{{.Labels.Certificates}}</div>
         {{ range $index, $certification := .Certificates}}
             <ul class="item">
                 <li class="value">

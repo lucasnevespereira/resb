@@ -5,7 +5,7 @@
             {{range $index, $lang := .Languages}}
                 <a class="value">
                     {{$lang.Language}}
-                    {{if $lang.Fluency}}({{$lang.Fluency}}){{end}}
+                    {{if $lang.Fluency}}({{$lang.Fluency}}){{end -}}
                     {{if not (isLast $index (len $.Languages))}},{{end}}
                 </a>
             {{end}}
