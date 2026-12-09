@@ -1,4 +1,4 @@
-.PHONY: local server build test docker-build docker-run clean lint fmt
+.PHONY: local server build test examples docker-build docker-run clean lint fmt
 
 APP_NAME=resb
 
@@ -16,6 +16,12 @@ server:
 
 test:
 	go test ./...
+
+# Regenerates the sample PDFs linked from the README, one per template.
+examples:
+	@for t in $(notdir $(wildcard ui/templates/*)); do \
+		go run . -f examples/example.resume.json -t $$t -n examples/example.$$t.pdf && rm examples/example.$$t.html || exit 1; \
+	done
 
 build:
 	go build -o bin/$(APP_NAME)

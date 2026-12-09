@@ -10,6 +10,7 @@ You need Go (see `go.mod` for the version) and Chrome or Chromium.
 make local file=examples/example.resume.json   # build a PDF from the example
 make test                                       # all tests, including the ones that start Chrome
 go test -short ./...                            # skip Chrome, like CI does
+make examples                                  # regenerate the sample PDFs after changing a template
 make fmt
 ```
 
