@@ -7,6 +7,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
+	"github.com/lucasnevespereira/resb/cmd/initcmd"
 	"github.com/lucasnevespereira/resb/cmd/local"
 	"github.com/lucasnevespereira/resb/cmd/server"
 	"github.com/lucasnevespereira/resb/cmd/version"
@@ -16,9 +17,13 @@ import (
 var rootCmd = &cobra.Command{
 	Use:   "resb",
 	Short: "Build a resume PDF from JSON Resume data",
+	// main logs the error once. A usage dump hides it for errors that are not about flags.
+	SilenceErrors: true,
+	SilenceUsage:  true,
 }
 
 func init() {
+	rootCmd.AddCommand(initcmd.Cmd())
 	rootCmd.AddCommand(local.Cmd())
 	rootCmd.AddCommand(server.Cmd())
 	rootCmd.AddCommand(version.Cmd())
