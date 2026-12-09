@@ -91,3 +91,25 @@ func TestPrintCannotLoadLocalFiles(t *testing.T) {
 		t.Error("the page loaded a local file")
 	}
 }
+
+// Image hosts like imgur answer 403 when the referrer is a local address.
+func TestPrintSendsNoReferrer(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	var referer atomic.Value
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		referer.Store(r.Referer())
+		w.Header().Set("Content-Type", "image/svg+xml")
+		fmt.Fprint(w, `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>`)
+	}))
+	defer srv.Close()
+
+	html := fmt.Sprintf(`<html><body><img src="%s/me.svg"></body></html>`, srv.URL)
+	if _, err := NewPrinter().Print(context.Background(), []byte(html)); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := referer.Load().(string); got != "" {
+		t.Errorf("image request sent referrer %q", got)
+	}
+}
