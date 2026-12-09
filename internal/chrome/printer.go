@@ -155,7 +155,10 @@ func warnFailedRequests(ctx context.Context, pageURL string) {
 	chromedp.ListenTarget(ctx, func(ev interface{}) {
 		switch ev := ev.(type) {
 		case *network.EventRequestWillBeSent:
-			urls[ev.RequestID] = ev.Request.URL
+			// A redirect reuses the request ID. Keep the URL the page asked for.
+			if _, seen := urls[ev.RequestID]; !seen {
+				urls[ev.RequestID] = ev.Request.URL
+			}
 		case *network.EventResponseReceived:
 			if ev.Response.Status >= 400 && !own(ev.Response.URL) {
 				log.Printf("warning: %s returned %d", ev.Response.URL, ev.Response.Status)
