@@ -31,12 +31,12 @@
       "position": "DevOps Engineer",
       "company": "French Med Company",
       "startDate": "October 2020",
-      "summary": "Led the implementation of cloud infrastructure on AWS and Azure platforms, resulting in a 50% reduction in infrastructure costs.Designed and implemented a highly available Kubernetes cluster for container orchestration, improving application resiliency and reducing downtime.Built a custom CI/CD pipeline using GitLab CI/CD and Jenkins, resulting in faster and more reliable application deployments.",
+      "summary": "Led the implementation of cloud infrastructure on AWS and Azure platforms, resulting in a 50% reduction in infrastructure costs. Designed and implemented a highly available Kubernetes cluster for container orchestration, improving application resiliency and reducing downtime. Built a custom CI/CD pipeline using GitLab CI/CD and Jenkins, resulting in faster and more reliable application deployments.",
       "location": "Paris, France",
       "highlights": [
-        "Example <mark>highlighted with mark element</mark> only avaliable in highlights section",
-        "Other highlighted example",
-        "One more <mark>highlighted example</mark>"
+        "Cut deployment time from 2 hours to 15 minutes with GitOps",
+        "Set up Prometheus alerting that halved incident response time",
+        "Moved 40 services to Kubernetes with no downtime"
       ]
     },
     {
@@ -44,12 +44,11 @@
       "company": "Bold Corporation",
       "startDate": "September 2017",
       "endDate": "September 2020",
-      "summary": "Manage and maintain complex cloud infrastructure consisting of AWS and Azure services.Implemented Kubernetes for container orchestration, resulting in a 30% reduction in deployment time.Set up and maintained monitoring and alerting systems using Prometheus and Grafana.",
+      "summary": "Manage and maintain complex cloud infrastructure consisting of AWS and Azure services. Implemented Kubernetes for container orchestration, resulting in a 30% reduction in deployment time. Set up and maintained monitoring and alerting systems using Prometheus and Grafana.",
       "location": "Paris, France",
       "highlights": [
-        "Example highlight",
-        "Other highlighted example",
-        "One more highlighted example"
+        "Cut cloud costs by 30% with rightsizing and reserved instances",
+        "Wrote the on-call runbooks used by three teams"
       ]
     },
     {
@@ -57,7 +56,7 @@
       "company": "Defi Solutions",
       "startDate": "May 2015",
       "endDate": "August 2017",
-      "summary": "Built and managed cloud infrastructure on AWS and Google Cloud platforms.Implemented Docker containerization and automated deployment using Jenkins.Configured and maintained Ansible playbooks for infrastructure automation and configuration management.Conducted regular security audits and implemented measures to improve security posture.",
+      "summary": "Built and managed cloud infrastructure on AWS and Google Cloud platforms. Implemented Docker containerization and automated deployment using Jenkins. Configured and maintained Ansible playbooks for infrastructure automation and configuration management. Conducted regular security audits and implemented measures to improve security posture.",
       "location": "Lisbon, Portugal",
       "highlights": []
     },
@@ -66,7 +65,7 @@
       "company": "BlackBee Inc.",
       "startDate": "April 2015",
       "endDate": "January 2015",
-      "summary": "Work with development teams to design and develop software applications using Java, Spring, and Hibernate.Automate build, test, and deployment processes using tools such as Jenkins, Ansible, and Docker to improve software delivery speed and quality.Design and maintain cloud-based infrastructure using AWS services such as EC2, S3, and RDS.",
+      "summary": "Work with development teams to design and develop software applications using Java, Spring, and Hibernate. Automate build, test, and deployment processes using tools such as Jenkins, Ansible, and Docker to improve software delivery speed and quality. Design and maintain cloud-based infrastructure using AWS services such as EC2, S3, and RDS.",
       "location": "Aveiro, Portugal",
       "highlights": []
     }

@@ -1,6 +1,6 @@
 {{if .Certificates}}
     <div class="certifications">
-        <div class="subtitle">Certifications</div>
+        <div class="subtitle">{{.Labels.Certificates}}</div>
         {{ range .Certificates}}
             <div class="item">
                 <a {{if .URL}}href="{{.URL}}"{{end}} >{{.Title}}</a>

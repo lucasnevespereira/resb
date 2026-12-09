@@ -79,29 +79,19 @@ func displayLocationWithSpaces(location models.Location) string {
 }
 
 func trimURLPrefix(url string) string {
-	prefixes := []string{"http://", "https://", "https://www.", "www.", ""}
-	for _, prefix := range prefixes {
-		if strings.HasPrefix(url, prefix) {
-			return strings.TrimPrefix(url, prefix)
-		}
-	}
-	return url
+	url = strings.TrimPrefix(url, "https://")
+	url = strings.TrimPrefix(url, "http://")
+	return strings.TrimPrefix(url, "www.")
 }
 
 func getFirstName(name string) string {
-	parts := strings.Split(name, " ")
-	if len(parts) > 0 {
-		return parts[0]
-	}
-	return name
+	first, _, _ := strings.Cut(strings.TrimSpace(name), " ")
+	return first
 }
 
 func getLastName(name string) string {
-	parts := strings.Split(name, " ")
-	if len(parts) > 1 {
-		return strings.Join(parts[1:], " ")
-	}
-	return name
+	_, last, _ := strings.Cut(strings.TrimSpace(name), " ")
+	return last
 }
 
 func evaluate(htmlStr string) template.HTML {
@@ -109,7 +99,7 @@ func evaluate(htmlStr string) template.HTML {
 }
 
 func lowerEq(s1 string, s2 string) bool {
-	return strings.EqualFold(strings.ToLower(s1), strings.ToLower(s2))
+	return strings.EqualFold(s1, s2)
 }
 
 func lower(s string) string {
@@ -158,7 +148,9 @@ func imageSrc(src string) template.URL {
 	return template.URL(src)
 }
 
+// paragraphLineFeeds starts a new paragraph at each line feed. The text itself
+// stays escaped: use evaluate for raw HTML.
 func paragraphLineFeeds(text string) template.HTML {
-	output := strings.ReplaceAll(text, "\n", "</p>\n<p>")
+	output := strings.ReplaceAll(template.HTMLEscapeString(text), "\n", "</p>\n<p>")
 	return template.HTML(output)
 }

@@ -54,6 +54,8 @@ func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		// Hosts like imgur refuse images when the referrer is a local address.
+		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Write(html)
 	})}
 	go srv.Serve(ln)

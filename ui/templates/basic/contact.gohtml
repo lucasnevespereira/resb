@@ -1,5 +1,6 @@
 <div class="contact">
-    <div class="subtitle">Contact</div>
+    <div class="subtitle">{{.Labels.Contact}}</div>
+    {{with .Basics}}
     <div class="element">
         {{if .Email}}
             <div class="value"><a class="link" href="mailto:{{.Email}}">{{.Email}}</a></div>
@@ -20,4 +21,5 @@
             <div class="value"><a>{{displayLocation .Location}}</a></div>
         {{end}}
     </div>
+    {{end}}
 </div>
