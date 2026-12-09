@@ -27,7 +27,8 @@ Build your resume with HTML/CSS and JSON Data.
 ## Introduction
 
 resb is a tool that allows you to generate a resume using HTML/CSS templates and JSON data.
-It follows the [JSON Resume](https://jsonresume.org/) standard for structuring resume data.
+It reads [JSON Resume](https://jsonresume.org/) data. A file exported from jsonresume.org works as is.
+resb also accepts a few extra fields of its own, like `work[].company`, `softSkills` and `meta.template`.
 
 ## Installation
 
@@ -50,18 +51,23 @@ make local file="examples/example.resume.json"
 
 ## Usage
 
-Create a JSON file with your resume data. See [examples/example.resume.json](examples/example.resume.json) for a full example.
+Start from the sample resume, then build it:
 
 ```shell
-resb local -f resume.json
+resb init            # writes resume.json
+resb -f resume.json  # writes output/resume.pdf and output/resume.html
 ```
 
-This writes `output/resume.pdf` in the current directory, named after your JSON file, plus `output/resume.html`. Options:
+Options:
 
-- `-n cv.pdf` sets the PDF file name.
+- `-t modern` picks the template and `-l fr` the language, overriding `meta` in the file.
+- `-n cv.pdf` writes `output/cv.pdf`. Give a path to write elsewhere: `-n ~/Documents/cv.pdf`.
+- `-w` rebuilds whenever the resume, or the `-u` folder, changes. Open the PDF or HTML next to your editor.
 - `-u ./my-ui` uses your own templates instead of the built-in ones. See [Custom templates](#custom-templates).
 
-`local` is the default command, so `resb -f resume.json` works too.
+resb warns about keys it does not know at the top level and in `meta`, so a typo like `"templte"` does not go unnoticed.
+
+`resb -f` is short for `resb local -f`.
 
 ## Architecture
 
@@ -79,21 +85,23 @@ Start the server:
 resb server
 ```
 
-From a clone, `make server` does the same.
+From a clone, `make server` does the same. It listens on port 9000, or on `$PORT` when set.
 
-You can also use Docker to run the server:
+Or with Docker, which bundles Chromium:
 
-```
+```shell
 make docker-build
 make docker-run
 ```
 
-Send a POST request to `http://localhost:9000/pdf` with the JSON resume data in the request body.
-You can use the example JSON data provided in [examples/example.resume.json](examples/example.resume.json).
+Send your resume JSON to `/pdf` and get the PDF back:
 
-The server will generate the resume in PDF format and return it as a response.
+```shell
+curl -X POST --data-binary @examples/example.resume.json localhost:9000/pdf -o resume.pdf
+```
 
-e.g example json data request in [examples/example.resume.json](examples/example.resume.json)
+Bodies are capped at 5 MB and at most 4 PDFs print at once. Extra requests wait their turn.
+`GET /status` answers `{"status":"OK"}` for health checks.
 
 ## Templates
 
@@ -106,11 +114,12 @@ resb provides the following templates for generating resumes:
 - Stackoverflow: [Example](examples/example.stackoverflow.pdf)
 - Figacy: [Example](examples/example.figacy.pdf)
 - Modern: [Example](examples/example.modern.pdf)
+- Linkedin
 
-To use a specific template, specify the template name in the JSON resume data:
+Pick one under `meta` in the resume data, or with `-t` on the command line. The default is `classic`.
 
 ```json
-  "template": "classic"
+"meta": { "template": "modern" }
 ```
 
 ### Custom templates
@@ -154,13 +163,13 @@ rendered, so existing resume data keeps working unchanged.
 
 ## Image
 
-If you want to include an image in your resume, provide the image URL in the JSON resume data:
+Set `basics.image` to a URL or to a file path, relative to the resume file:
 
 ```json
- "image": "https://i.imgur.com/tHA5l7T.jpg"
+"basics": { "image": "photo.jpg" }
 ```
 
-Upload your image to a service like [imgur](https://imgur.com/) and copy the direct link.
+The CLI embeds local files in the page. Through the API, use a URL or a `data:` URI.
 
 ## Languages
 
@@ -175,11 +184,10 @@ Currently, the following languages are supported:
 This will automatically translate labels such as "Education," "Experiences," and other sections based on the chosen
 language.
 
-To set the language for your resume, include the following field in the JSON resume data:
-e.g [examples/example.resume.json](examples/example.resume.json)
+Set it under `meta`, or with `-l` on the command line. Regional codes like `fr_FR` work too.
 
 ```json
-"lang": "fr"
+"meta": { "lang": "fr" }
 ```
 
 ## Date Formats
