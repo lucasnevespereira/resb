@@ -241,13 +241,9 @@ Example of date fields in JSON resume data:
 
 ## Roadmap
 
-- [x] Parse data to HTML
-- [x] Generate PDF
-- [x] Build an API
-- [x] Handle multiple languages (i18n)
-- [x] Add tests for rendering, the API and the PDF printer
-- [ ] Expand template options
-- [ ] Implement automatic translation support
+Next up: Chrome tests in CI, warnings for images that fail to load, Letter paper and a JSON schema.
+Then: tailored variants per job, a GitHub Action and Markdown in text fields.
+See [ROADMAP.md](ROADMAP.md) for the full list.
 
 ## How to Contribute
 
