@@ -3,15 +3,16 @@ package chrome
 import (
 	"context"
 	"fmt"
+	"log"
 	"math"
 	"net"
 	"net/http"
+	"strings"
 	"time"
-
-	"github.com/lucasnevespereira/resb/internal/utils/logger"
 
 	"github.com/chromedp/cdproto/cdp"
 	"github.com/chromedp/cdproto/emulation"
+	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 )
@@ -40,8 +41,6 @@ func NewPrinter() *Printer {
 
 // Print loads html in a fresh Chrome and prints it to PDF.
 func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
-	startedAt := time.Now()
-
 	// The page is served over http rather than file://, so resume content
 	// such as an iframe cannot pull local files into the PDF.
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -65,13 +64,13 @@ func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
 	defer cancel()
 	chromeCtx, cancelCtx := chromedp.NewContext(ctx)
 	defer cancelCtx()
+	pageURL := "http://" + ln.Addr().String() + "/"
+	warnFailedRequests(chromeCtx, pageURL)
 
 	var pdfData []byte
-	if err := chromedp.Run(chromeCtx, p.saveURLAsPDF("http://"+ln.Addr().String()+"/", &pdfData)); err != nil {
+	if err := chromedp.Run(chromeCtx, p.saveURLAsPDF(pageURL, &pdfData)); err != nil {
 		return nil, fmt.Errorf("print: %w", err)
 	}
-
-	logger.Log.Infof("PDF generated in %f seconds", time.Since(startedAt).Seconds())
 
 	return pdfData, nil
 }
@@ -85,7 +84,7 @@ func (p *Printer) saveURLAsPDF(url string, pdf *[]byte) chromedp.Tasks {
 				if ctx.Err() != nil {
 					return err
 				}
-				logger.Log.Warn(err)
+				log.Printf("warning: %v", err)
 			}
 			return nil
 		}),
@@ -146,4 +145,25 @@ func waitForNetworkIdle(ctx context.Context, timeout time.Duration) error {
 	case <-time.After(timeout):
 		return fmt.Errorf("timeout %.0f seconds waiting for network idle", timeout.Seconds())
 	}
+}
+
+// warnFailedRequests logs images, fonts and styles that did not load. They
+// would otherwise just be missing from the PDF, with no hint why.
+func warnFailedRequests(ctx context.Context, pageURL string) {
+	own := func(url string) bool { return strings.HasPrefix(url, pageURL) }
+	urls := map[network.RequestID]string{}
+	chromedp.ListenTarget(ctx, func(ev interface{}) {
+		switch ev := ev.(type) {
+		case *network.EventRequestWillBeSent:
+			urls[ev.RequestID] = ev.Request.URL
+		case *network.EventResponseReceived:
+			if ev.Response.Status >= 400 && !own(ev.Response.URL) {
+				log.Printf("warning: %s returned %d", ev.Response.URL, ev.Response.Status)
+			}
+		case *network.EventLoadingFailed:
+			if url := urls[ev.RequestID]; url != "" && !own(url) && !ev.Canceled {
+				log.Printf("warning: %s did not load: %s", url, ev.ErrorText)
+			}
+		}
+	})
 }
