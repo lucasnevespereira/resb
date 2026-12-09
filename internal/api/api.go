@@ -1,38 +1,66 @@
 package api
 
 import (
-	"fmt"
-	"github.com/gin-gonic/gin"
-	"github.com/lucasnevespereira/resb/configs"
-	"github.com/lucasnevespereira/resb/internal/api/router"
-	"github.com/lucasnevespereira/resb/internal/chrome"
+	"encoding/json"
+	"errors"
+	"net/http"
+
+	"github.com/lucasnevespereira/resb/internal/models"
 	"github.com/lucasnevespereira/resb/internal/render"
 	"github.com/lucasnevespereira/resb/internal/utils/logger"
-	"github.com/lucasnevespereira/resb/ui"
-	"net/http"
 )
 
-type Api struct {
-	config configs.ApiConfig
-	router *gin.Engine
+const (
+	maxBodyBytes = 5 << 20 // room for a resume with an embedded photo
+	// Each print starts its own Chrome, so a few at a time is all a small host takes.
+	maxConcurrentPrints = 4
+)
+
+func Handler(renderer *render.Renderer) http.Handler {
+	slots := make(chan struct{}, maxConcurrentPrints)
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "OK"})
+	})
+
+	mux.HandleFunc("POST /pdf", func(w http.ResponseWriter, r *http.Request) {
+		var resume models.Resume
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(&resume); err != nil {
+			status := http.StatusBadRequest
+			if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
+				status = http.StatusRequestEntityTooLarge
+			}
+			writeError(w, status, "invalid resume JSON: "+err.Error())
+			return
+		}
+
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		case <-r.Context().Done():
+			return
+		}
+
+		pdf, err := renderer.PDF(r.Context(), resume)
+		if err != nil {
+			logger.Log.Error(err)
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/pdf")
+		w.Write(pdf)
+	})
+
+	return mux
 }
 
-func New() (*Api, error) {
-	renderer, err := render.New(ui.FS, chrome.NewPrinter())
-	if err != nil {
-		return nil, err
-	}
-	return &Api{
-		config: configs.LoadApiConfig(),
-		router: router.Init(renderer),
-	}, nil
+func writeError(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]any{"error": msg, "status": status})
 }
 
-func (api *Api) Run() error {
-	logger.Log.Info(fmt.Sprintf("%s API running on Port %d", api.config.AppName, api.config.Port))
-	err := http.ListenAndServe(fmt.Sprintf(":%d", api.config.Port), api.router)
-	if err != nil {
-		return err
-	}
-	return nil
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
 }
