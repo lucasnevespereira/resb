@@ -67,7 +67,10 @@ Options:
 - `-w` rebuilds whenever the resume, or the `-u` folder, changes. Open the PDF or HTML next to your editor.
 - `-u ./my-ui` uses your own templates instead of the built-in ones. See [Custom templates](#custom-templates).
 
-resb warns about keys it does not know at the top level and in `meta`, so a typo like `"templte"` does not go unnoticed.
+resb warns about data that would not make it into the PDF:
+
+- keys it does not use, at any depth, so a typo like `"startdate"` does not go unnoticed: `warning: ignoring "work.startdate", did you mean "startDate"?`
+- sections the template does not show: `warning: template figacy does not show volunteer`
 
 `resb -f` is short for `resb local -f`.
 

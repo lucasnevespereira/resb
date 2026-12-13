@@ -6,12 +6,26 @@ import (
 )
 
 func TestUnknownKeys(t *testing.T) {
-	got, err := UnknownKeys([]byte(`{"$schema": "x", "basics": {}, "template": "modern", "meta": {"lang": "fr", "templte": "a"}}`))
+	got, err := UnknownKeys([]byte(`{
+		"$schema": "x",
+		"basics": {"name": "Ada", "location": {"city": "Paris", "zip": "75001"}},
+		"template": "modern",
+		"meta": {"lang": "fr", "templte": "a"},
+		"work": [{"name": "Acme", "startdate": "2020"}, {"startdate": "2021", "url": "x"}],
+		"skills": "not an array"
+	}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"meta.templte", "template"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("got %v, want %v", got, want)
+	want := []string{
+		`"basics.location.zip"`,
+		`"meta.templte"`,
+		`"template", did you mean "meta": {"template": ...}?`,
+		`"work.startdate", did you mean "startDate"?`,
+		`"work.url"`,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q\nwant %q", got, want)
 	}
 }
 
