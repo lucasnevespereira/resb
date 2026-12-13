@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"io/fs"
 	"path"
+	"reflect"
 	"strings"
 
 	"github.com/lucasnevespereira/resb/internal/models"
@@ -49,22 +50,86 @@ type page struct {
 }
 
 func (r *Renderer) HTML(resume models.Resume) ([]byte, error) {
-	resume.ApplyJSONResumeKeys()
-	theme := resume.Meta.Template
-	if theme == "" {
-		theme = DefaultTheme
+	name := ThemeName(resume)
+	t, err := r.theme(name)
+	if err != nil {
+		return nil, err
 	}
+	return r.execute(t, name, resume)
+}
 
-	t, err := r.theme(theme)
+// Hidden lists the sections and basics fields that hold data the template
+// does not show: removing one leaves the page exactly as it was.
+func (r *Renderer) Hidden(resume models.Resume) ([]string, error) {
+	name := ThemeName(resume)
+	t, err := r.theme(name)
+	if err != nil {
+		return nil, err
+	}
+	full, err := r.execute(t, name, resume)
 	if err != nil {
 		return nil, err
 	}
 
+	var hidden []string
+	check := func(path string, field reflect.Value) error {
+		if field.IsZero() {
+			return nil
+		}
+		saved := reflect.ValueOf(field.Interface())
+		field.SetZero()
+		page, err := r.execute(t, name, resume)
+		field.Set(saved)
+		if err != nil {
+			return err
+		}
+		if bytes.Equal(page, full) {
+			hidden = append(hidden, path)
+		}
+		return nil
+	}
+
+	v := reflect.ValueOf(&resume).Elem()
+	for f, field := range v.Fields() {
+		key := jsonName(f)
+		if key == "meta" {
+			continue
+		}
+		if key != "basics" {
+			if err := check(key, field); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		for bf, bfield := range field.Fields() {
+			if err := check("basics."+jsonName(bf), bfield); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return hidden, nil
+}
+
+func (r *Renderer) execute(t *template.Template, name string, resume models.Resume) ([]byte, error) {
+	resume.ApplyJSONResumeKeys()
 	var buf bytes.Buffer
 	if err := t.Execute(&buf, page{Resume: resume, Labels: r.labelsFor(resume.Meta.Lang)}); err != nil {
-		return nil, fmt.Errorf("render %s: %w", theme, err)
+		return nil, fmt.Errorf("render %s: %w", name, err)
 	}
 	return buf.Bytes(), nil
+}
+
+// ThemeName is the template a resume asks for, or the default one.
+func ThemeName(resume models.Resume) string {
+	if resume.Meta.Template == "" {
+		return DefaultTheme
+	}
+	return resume.Meta.Template
+}
+
+func jsonName(f reflect.StructField) string {
+	name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
+	return name
 }
 
 func (r *Renderer) PDF(ctx context.Context, resume models.Resume) ([]byte, error) {

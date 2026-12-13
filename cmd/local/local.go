@@ -108,11 +108,7 @@ func build(ctx context.Context, printer *chrome.Printer, pdfPath string) error {
 		return fmt.Errorf("%s: %w", resumeFile, err)
 	}
 	for _, key := range unknown {
-		hint := ""
-		if key == "template" || key == "lang" {
-			hint = fmt.Sprintf(`, did you mean "meta": {"%s": ...}?`, key)
-		}
-		log.Printf("warning: ignoring unknown key %q%s", key, hint)
+		log.Printf("warning: ignoring %s", key)
 	}
 
 	var resume models.Resume
@@ -142,6 +138,13 @@ func build(ctx context.Context, printer *chrome.Printer, pdfPath string) error {
 	html, err := renderer.HTML(resume)
 	if err != nil {
 		return err
+	}
+	hidden, err := renderer.Hidden(resume)
+	if err != nil {
+		return err
+	}
+	for _, field := range hidden {
+		log.Printf("warning: template %s does not show %s", render.ThemeName(resume), field)
 	}
 	if err := os.MkdirAll(filepath.Dir(pdfPath), 0o755); err != nil {
 		return err

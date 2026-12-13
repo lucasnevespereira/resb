@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -179,5 +180,25 @@ func TestMissingLabelsFallBackToEnglish(t *testing.T) {
 	page, err := r.HTML(models.Resume{Meta: models.Meta{Template: "t", Lang: "de"}})
 	if err != nil || string(page) != "Education" {
 		t.Errorf("got %q, %v", page, err)
+	}
+}
+
+func TestHiddenListsDataTheTemplateDoesNotShow(t *testing.T) {
+	r := newTestRenderer(t)
+	resume := models.Resume{
+		Basics:    models.Basics{Name: "Ada"},
+		Work:      []models.Work{{Company: "Acme"}},
+		Volunteer: []models.Volunteer{{Organization: "Red Cross"}},
+		Meta:      models.Meta{Template: "figacy"},
+	}
+	hidden, err := r.Hidden(resume)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"volunteer"}; !slices.Equal(hidden, want) {
+		t.Errorf("got %q, want %q", hidden, want)
+	}
+	if resume.Volunteer == nil {
+		t.Error("Hidden changed the resume it was given")
 	}
 }
