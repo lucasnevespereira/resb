@@ -8,10 +8,6 @@ Nothing here has a date. Want to help? Pick an item, open an issue to say you're
 
 Small changes that keep releases safe and the CLI pleasant.
 
-- [ ] **Chrome tests in CI.** CI runs `go test -short`, which skips every test that prints a PDF. GitHub's Ubuntu runners have Chrome, so they can run.
-- [ ] **Warn when an image or font fails to load.** Today a photo that returns 403 is just missing from the PDF. resb should say `warning: https://... returned 403`.
-- [ ] **Plain CLI output.** Drop the `[INFO] 09-12-2026 07:46:55 -` prefix. Print what was written and any warnings.
-- [ ] **`make examples`** to regenerate the sample PDFs in `examples/`.
 - [ ] **Letter paper size.** A4 is hard-coded. Add `--paper letter` and `meta.paper`.
 - [ ] **JSON schema.** Publish one, so editors autocomplete and validate `resume.json` through `"$schema"`.
 
@@ -37,7 +33,6 @@ Features users notice.
 - [ ] **Faster rebuilds.** Keep one Chrome running instead of starting one per PDF (about 1.5s each).
 - [ ] **Offline builds.** Bundle the fonts and icons that templates load from CDNs.
 - [ ] **Live preview.** An HTML preview that reloads on save, next to `-w`.
-- [ ] **Template coverage test.** Render every template with every section filled in, so a missing or empty section fails the tests.
 
 ## Ideas
 
