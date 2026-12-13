@@ -4,10 +4,10 @@
         {{ range .Education }}
             <div class="element">
                 <div class="degree">
-                    {{.StudyType}} {{.Area}} | {{.Institution}}
+                    {{.StudyType}} {{.Area}}{{if and (or .StudyType .Area) .Institution}} | {{end}}{{.Institution}}
                 </div>
                 <small class="location-date">
-                    {{.Location}}, {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
+                    {{.Location}}{{if and .Location .EndDate}}, {{end}}{{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
                 </small>
             </div>
         {{end}}

@@ -17,13 +17,12 @@
                     <div style="
     margin-right: 10px;
 display: flex; flex-direction: column;">
-                        <div class="position">{{.Position}} <span>| {{.Company}}</span></div>
+                        <div class="position">{{.Position}}{{if .Company}} <span>| {{.Company}}</span>{{end}}</div>
                         <div class="dates">
-                            <span>{{.Location}}</span>
-                            |
+                            {{if .Location}}<span>{{.Location}}</span> |{{end}}
                             {{if .EndDate}}
                                 {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }} - {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
-                            {{else}}
+                            {{else if .StartDate}}
                                 {{$since}} {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }}
                             {{end}}
                         </div>

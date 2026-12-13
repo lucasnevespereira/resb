@@ -1,8 +1,9 @@
+{{if .Education}}
   <section class="section">
                 <h2>{{ .Labels.Education }}</h2>
                 {{range .Education}}
                     <div class="education-item">
-                        <div class="title">{{.StudyType}}{{if .Area}} - {{.Area}}{{end}}</div>
+                        <div class="title">{{.StudyType}}{{if and .StudyType .Area}} - {{end}}{{.Area}}</div>
                         <div class="subtitle">{{.Institution}}</div>
                         <div class="location">
                             {{if .Location}}
@@ -16,3 +17,4 @@
                     </div>
                 {{end}}
     </section>
+{{end}}

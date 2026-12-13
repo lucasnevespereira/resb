@@ -1,3 +1,4 @@
+{{if .Education}}
 <div class="educations">
     <div class="section-title">{{.Labels.Education}}</div>
     {{ range .Education }}
@@ -11,9 +12,12 @@
                     {{if .Location}}
                         <span> / {{.Location}}</span>
                     {{end}}
-                    <span class="dates"> / {{ formatDate "January 2006" .StartDate $.Meta.Lang }} - {{ formatDate "January 2006" .EndDate $.Meta.Lang }}</span>
+                    {{if or .StartDate .EndDate}}
+                        <span class="dates"> / {{ formatDate "January 2006" .StartDate $.Meta.Lang }}{{if and .StartDate .EndDate}} - {{end}}{{ formatDate "January 2006" .EndDate $.Meta.Lang }}</span>
+                    {{end}}
                 </span>
             </div>
         </div>
     {{end}}
 </div>
+{{end}}

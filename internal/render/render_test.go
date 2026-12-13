@@ -3,10 +3,13 @@ package render
 import (
 	"bytes"
 	"encoding/json"
+	"html"
 	"io/fs"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/lucasnevespereira/resb/internal/models"
 	"github.com/lucasnevespereira/resb/ui"
@@ -94,5 +97,87 @@ func TestDatesFollowTheSameLanguageAsLabels(t *testing.T) {
 		if got := formatDate("January 2006", "2020-01-15", lang); got != "janvier 2020" {
 			t.Errorf("lang %q: got %q, want janvier 2020", lang, got)
 		}
+	}
+}
+
+var (
+	hiddenBlocks = regexp.MustCompile(`(?s)<(head|style|script)\b.*?</(head|style|script)>`)
+	inlineTags   = regexp.MustCompile(`</?(span|a|strong|b|em|small|i)\b[^>]*>`)
+	blockTags    = regexp.MustCompile(`<[^>]+>`)
+	spaces       = regexp.MustCompile(`\s+`)
+	// A separator left at either end of a line means a field next to it was empty.
+	danglingSeparator = regexp.MustCompile(`^[|,/-](\s|$)|\s[|,/-]$|^,|,$`)
+)
+
+// visibleLines returns the page text one block element per line.
+func visibleLines(page []byte) []string {
+	s := hiddenBlocks.ReplaceAllString(string(page), "")
+	s = spaces.ReplaceAllString(inlineTags.ReplaceAllString(s, ""), " ")
+	s = html.UnescapeString(blockTags.ReplaceAllString(s, "\n"))
+	var lines []string
+	for line := range strings.SplitSeq(s, "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func TestEveryThemeHandlesMissingFields(t *testing.T) {
+	r := newTestRenderer(t)
+	themes, err := fs.ReadDir(ui.FS, "templates")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sparse := `{
+		"basics": {"name": "Ada"},
+		"work": [{"name": "Acme", "position": "Eng", "startDate": "2020-01"}, {"position": "Intern"}],
+		"volunteer": [{"organization": "Red Cross"}],
+		"projects": [{"name": "x"}],
+		"education": [{"institution": "MIT"}, {"area": "Physics"}]
+	}`
+
+	for _, theme := range themes {
+		t.Run(theme.Name()+"/empty", func(t *testing.T) {
+			page, err := r.HTML(models.Resume{Meta: models.Meta{Template: theme.Name()}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if lines := visibleLines(page); len(lines) > 0 {
+				t.Errorf("an empty resume shows %q", lines)
+			}
+		})
+		t.Run(theme.Name()+"/sparse", func(t *testing.T) {
+			var resume models.Resume
+			if err := json.Unmarshal([]byte(sparse), &resume); err != nil {
+				t.Fatal(err)
+			}
+			resume.Meta.Template = theme.Name()
+			page, err := r.HTML(resume)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, line := range visibleLines(page) {
+				if danglingSeparator.MatchString(line) || line == "Since" || line == "- Current" {
+					t.Errorf("dangling text %q", line)
+				}
+			}
+		})
+	}
+}
+
+func TestMissingLabelsFallBackToEnglish(t *testing.T) {
+	fsys := fstest.MapFS{
+		"locales/en.json":       {Data: []byte(`{"Education": "Education"}`)},
+		"locales/de.json":       {Data: []byte(`{}`)},
+		"templates/t/_t.gohtml": {Data: []byte(`{{.Labels.Education}}`)},
+	}
+	r, err := New(fsys, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := r.HTML(models.Resume{Meta: models.Meta{Template: "t", Lang: "de"}})
+	if err != nil || string(page) != "Education" {
+		t.Errorf("got %q, %v", page, err)
 	}
 }

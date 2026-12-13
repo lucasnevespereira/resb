@@ -8,7 +8,7 @@
         <div class="element">
             <div class="position">
                 {{.Position}}
-                {{if .Organization}}
+                {{if and .Position .Organization}}
                     <span>| {{.Organization}}</span>
                 {{end}}
             </div>
@@ -16,7 +16,7 @@
             <div class="dates">
                 {{if .EndDate}}
                     {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }} -  {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
-                {{else}}
+                {{else if .StartDate}}
                     {{$since}} {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }}
                 {{end}}
             </div>
