@@ -13,6 +13,8 @@ func TestPdfPath(t *testing.T) {
 		{"me.json", "cv.pdf", filepath.Join("output", "cv.pdf")},
 		{"me.json", "out/cv.pdf", "out/cv.pdf"},
 		{"me.json", "/tmp/cv.pdf", "/tmp/cv.pdf"},
+		{"me.json", "cv", filepath.Join("output", "cv.pdf")},
+		{"me.json", "cv.html", filepath.Join("output", "cv.html.pdf")},
 	} {
 		if got := pdfPath(c.file, c.name); got != c.want {
 			t.Errorf("pdfPath(%q, %q) = %q, want %q", c.file, c.name, got, c.want)

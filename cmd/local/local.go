@@ -82,10 +82,14 @@ func Cmd() *cobra.Command {
 }
 
 // pdfPath keeps a name with a directory as given and puts a bare name in output/.
+// It always ends in .pdf, so the HTML written next to it never has the same name.
 func pdfPath(resumeFile, name string) string {
 	if name == "" {
 		base := strings.TrimSuffix(filepath.Base(resumeFile), filepath.Ext(resumeFile))
 		return filepath.Join(outputDir, base+".pdf")
+	}
+	if !strings.EqualFold(filepath.Ext(name), ".pdf") {
+		name += ".pdf"
 	}
 	if filepath.Dir(name) == "." {
 		return filepath.Join(outputDir, name)
