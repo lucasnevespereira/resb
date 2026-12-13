@@ -31,8 +31,18 @@ func loadLabels(ui fs.FS) (map[string]map[string]string, error) {
 		labels[strings.TrimSuffix(path.Base(file), ".json")] = l
 	}
 
-	if _, ok := labels[defaultLang]; !ok {
+	en, ok := labels[defaultLang]
+	if !ok {
 		return nil, errors.New("missing locales/" + defaultLang + ".json")
+	}
+	// A locale missing a key falls back to English for that key, rather than
+	// failing the render through missingkey=error.
+	for _, l := range labels {
+		for k, v := range en {
+			if _, ok := l[k]; !ok {
+				l[k] = v
+			}
+		}
 	}
 	return labels, nil
 }
