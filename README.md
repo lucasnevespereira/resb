@@ -78,7 +78,11 @@ resb warns about data that would not make it into the PDF:
 
 ![Architecture](docs/architecture.png)
 
-The `local` command and the API both go through the render module (`internal/render`). It renders the chosen template with labels from `ui/locales`, then headless Chrome prints the page to PDF.
+The render module (`internal/render`) fills the chosen template with your data and the labels from `ui/locales`. Headless Chrome (`internal/chrome`) then prints the page to PDF.
+
+The `local` command checks your keys, gets the HTML from the render module and prints it itself, so it can save the HTML next to the PDF. The API calls `render.PDF` and returns the bytes.
+
+The diagram is drawn from [`docs/architecture.json`](docs/architecture.json) with [archify](https://github.com/tt-a1i/archify).
 
 ## API Usage
 
