@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "resb architecture",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1300,
+      700
+    ],
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "CLI"
+        },
+        "backend": {
+          "label": "Go code"
+        },
+        "database": {
+          "label": "Files"
+        },
+        "cloud": {
+          "label": "Chrome"
+        },
+        "external": {
+          "label": "Outside resb"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "resume",
+      "type": "external",
+      "label": "resume.json",
+      "sublabel": "your resume data",
+      "pos": [
+        40,
+        220
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "resb -f",
+      "sublabel": "warns about ignored data",
+      "pos": [
+        300,
+        220
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "output",
+      "type": "database",
+      "label": "output/",
+      "sublabel": "resume.pdf + resume.html",
+      "pos": [
+        40,
+        400
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "ui",
+      "type": "database",
+      "label": "templates + labels",
+      "sublabel": "built in, or yours with -u",
+      "pos": [
+        560,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "render",
+      "sublabel": "data + template = HTML",
+      "pos": [
+        560,
+        220
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "chrome",
+      "type": "cloud",
+      "label": "headless Chrome",
+      "sublabel": "HTML to PDF, A4",
+      "pos": [
+        560,
+        400
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "web",
+      "type": "external",
+      "label": "Web",
+      "sublabel": "fonts, icons, photos",
+      "pos": [
+        560,
+        580
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "resb server",
+      "sublabel": "net/http :9000",
+      "pos": [
+        820,
+        400
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "client",
+      "type": "external",
+      "label": "HTTP client",
+      "sublabel": "JSON body",
+      "pos": [
+        1080,
+        400
+      ],
+      "size": [
+        170,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "read-resume",
+      "from": "resume",
+      "to": "cli",
+      "label": "-f",
+      "variant": "emphasis"
+    },
+    {
+      "id": "render-html",
+      "from": "cli",
+      "to": "render",
+      "label": "HTML",
+      "variant": "emphasis"
+    },
+    {
+      "id": "templates",
+      "from": "ui",
+      "to": "render",
+      "label": "load",
+      "labelDy": 24
+    },
+    {
+      "id": "cli-print",
+      "from": "cli",
+      "to": "chrome",
+      "label": "print",
+      "variant": "emphasis"
+    },
+    {
+      "id": "write-files",
+      "from": "cli",
+      "to": "output",
+      "label": "write"
+    },
+    {
+      "id": "post-pdf",
+      "from": "client",
+      "to": "api",
+      "label": "POST /pdf"
+    },
+    {
+      "id": "api-pdf",
+      "from": "api",
+      "to": "render",
+      "label": "PDF"
+    },
+    {
+      "id": "render-print",
+      "from": "render",
+      "to": "chrome",
+      "label": "print",
+      "labelDy": 24
+    },
+    {
+      "id": "fetch-assets",
+      "from": "chrome",
+      "to": "web",
+      "label": "download",
+      "variant": "dashed",
+      "labelDy": 24
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "CLI",
+      "items": [
+        "Gets the HTML, then prints it in Chrome",
+        "Saves the PDF and the HTML side by side",
+        "Warns about typos and sections the template skips"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Server",
+      "items": [
+        "POST /pdf returns the PDF bytes",
+        "At most 4 prints at once, 5 MB bodies",
+        "Local use only: not hardened"
+      ]
+    }
+  ]
+}
