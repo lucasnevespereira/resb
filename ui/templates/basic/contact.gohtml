@@ -1,3 +1,4 @@
+{{if or .Basics.Email .Basics.Phone .Basics.Profiles .Basics.URL (displayLocation .Basics.Location)}}
 <div class="contact">
     <div class="subtitle">{{.Labels.Contact}}</div>
     {{with .Basics}}
@@ -23,3 +24,4 @@
     </div>
     {{end}}
 </div>
+{{end}}

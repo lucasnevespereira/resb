@@ -18,7 +18,7 @@
           <span class="endDate">
           - {{ formatDate "Jan, 2006" $education.EndDate $.Meta.Lang }}
           </span>
-          {{ else }}
+          {{ else if $education.StartDate }}
           <span class="endDate">
           - {{$.Labels.Current}}
           </span>

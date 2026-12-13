@@ -8,11 +8,11 @@
             <div class="element">
                 <div style="display: flex; flex-direction: row; align-items: center;">
                     <div style="margin-right: 10px; display: flex; flex-direction: column;">
-                        <div class="position">{{.Position}} <span>| {{.Organization}}</span></div>
+                        <div class="position">{{.Position}} {{if and .Position .Organization}}<span>| </span>{{end}}<span>{{.Organization}}</span></div>
                         <div class="dates">
                             {{if .EndDate}}
                                 {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }} - {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
-                            {{else}}
+                            {{else if .StartDate}}
                                 {{$since}} {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }}
                             {{end}}
                         </div>

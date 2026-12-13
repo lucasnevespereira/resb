@@ -4,13 +4,13 @@
         {{ range .Education }}
             <div class="element">
                 <div class="degree">
-                    <span><strong>{{.StudyType}}</strong> in {{.Area}} | {{.Institution}}</span>
+                    <span><strong>{{.StudyType}}</strong>{{if and .StudyType .Area}} in {{end}}{{.Area}}{{if and (or .StudyType .Area) .Institution}} | {{end}}{{.Institution}}</span>
                 </div>
                 <div>
                     {{if .Score}}<span>{{.Score}}</span>{{end}}
                 </div>
                 <small class="location-date">
-                    {{.Location}}, {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }} - {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
+                    {{.Location}}{{if and .Location (or .StartDate .EndDate)}}, {{end}}{{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }}{{if and .StartDate .EndDate}} - {{end}}{{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
                 </small>
             </div>
         {{end}}

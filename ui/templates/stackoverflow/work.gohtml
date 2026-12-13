@@ -17,7 +17,7 @@
           {{ end }}
           {{ if $work.EndDate }}
           <span class="endDate">- {{ formatDate "Jan, 2006" $work.EndDate $.Meta.Lang }}</span>
-          {{ else }}
+          {{ else if $work.StartDate }}
           <span class="endDate">- {{$.Labels.Current}}</span>
           {{ end }}
         </div>

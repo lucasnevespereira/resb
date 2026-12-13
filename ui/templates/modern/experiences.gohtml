@@ -1,3 +1,4 @@
+{{if .Work}}
 <section class="section">
     <h2>{{ .Labels.Experiences }}</h2>
      {{$since := .Labels.Since}}
@@ -14,7 +15,7 @@
                         <div class="date-location">
                             {{if .EndDate}}
                                 {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }} -  {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
-                            {{else}}
+                            {{else if .StartDate}}
                                 {{$since}} {{ formatDate "Jan, 2006" .StartDate $.Meta.Lang }}
                             {{end}}
                         </div>
@@ -40,3 +41,4 @@
     {{end}}
     </div>
 </section>
+{{end}}

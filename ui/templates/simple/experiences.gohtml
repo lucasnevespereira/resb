@@ -10,9 +10,9 @@
                     {{end}}
                 </div>
                 <div class="element">
-                    <div class="position">{{.Position}} {{if .ContractType}}(.ContractType){{end}}</div>
+                    <div class="position">{{.Position}} {{if .ContractType}}({{.ContractType}}){{end}}</div>
                     <div class="company">
-                        <span>{{.Company}}</span> - <span>{{.Location}}</span>
+                        <span>{{.Company}}</span>{{if and .Company .Location}} - {{end}}<span>{{.Location}}</span>
                     </div>
                     <div class="description">{{.Summary}}</div>
                 </div>

@@ -44,6 +44,10 @@ func Handler(renderer *render.Renderer) http.Handler {
 
 		pdf, err := renderer.PDF(r.Context(), resume)
 		if err != nil {
+			if errors.Is(err, render.ErrUnknownTemplate) {
+				writeError(w, http.StatusBadRequest, err.Error())
+				return
+			}
 			log.Printf("error: %v", err)
 			writeError(w, http.StatusInternalServerError, err.Error())
 			return

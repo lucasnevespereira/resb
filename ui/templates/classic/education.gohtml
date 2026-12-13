@@ -1,14 +1,15 @@
+{{if .Education}}
 <div class="educations">
     <div class="subtitle">{{.Labels.Education}}</div>
     {{ range .Education }}
         <div class="element">
             <div class="degree">
                 {{ .StudyType }} {{ .Area }}
-                | {{ .Institution }}
+                {{if and (or .StudyType .Area) .Institution}}|{{end}} {{ .Institution }}
             </div>
             <div class="dates">
                 {{if .Location}}
-                    <span>{{.Location}}</span> |
+                    <span>{{.Location}}</span>{{if .EndDate}} |{{end}}
                 {{end}}
                 {{ formatDate "Jan, 2006" .EndDate $.Meta.Lang }}
             </div>
@@ -20,3 +21,4 @@
         </div>
     {{end}}
 </div>
+{{end}}

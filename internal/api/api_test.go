@@ -41,9 +41,9 @@ func TestPdfReturnsThePdf(t *testing.T) {
 	}
 }
 
-func TestPdfReportsRenderErrors(t *testing.T) {
+func TestPdfRejectsUnknownTemplates(t *testing.T) {
 	rec := postPdf(t, `{"meta": {"template": "nope"}}`)
-	if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "unknown template") {
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "unknown template") {
 		t.Errorf("got %d %s", rec.Code, rec.Body.String())
 	}
 }

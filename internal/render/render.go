@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -13,6 +14,9 @@ import (
 )
 
 const DefaultTheme = "classic"
+
+// ErrUnknownTemplate means the resume asks for a template that does not exist.
+var ErrUnknownTemplate = errors.New("unknown template")
 
 // Printer turns a rendered HTML page into PDF bytes.
 type Printer interface {
@@ -74,11 +78,11 @@ func (r *Renderer) PDF(ctx context.Context, resume models.Resume) ([]byte, error
 func (r *Renderer) theme(name string) (*template.Template, error) {
 	// The name comes from request data, so it must stay a single directory.
 	if strings.ContainsAny(name, `/\*?[`) || name == "." || name == ".." {
-		return nil, fmt.Errorf("unknown template %q", name)
+		return nil, fmt.Errorf("%w %q", ErrUnknownTemplate, name)
 	}
 	files, err := fs.Glob(r.themes, name+"/*")
 	if err != nil || len(files) == 0 {
-		return nil, fmt.Errorf("unknown template %q", name)
+		return nil, fmt.Errorf("%w %q", ErrUnknownTemplate, name)
 	}
 
 	// Themes name their root file _<theme> so it sorts first and is the one executed.
