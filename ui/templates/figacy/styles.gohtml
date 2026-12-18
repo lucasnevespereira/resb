@@ -391,6 +391,17 @@
         color: var(--dark-gold-color);
     }
 
+    /* Keep a job's title, company line and summary on the page of its first
+       bullet, so a title is never left alone at the bottom of a page. */
+    .experiences .element .position,
+    .experiences .element .info,
+    .experiences .element .description > p {
+        page-break-after: avoid;
+        break-after: avoid;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
     .educations .element .degree {
         font-family: var(--main-font);
         font-size: 14px;
